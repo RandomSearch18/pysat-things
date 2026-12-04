@@ -1,4 +1,6 @@
 from enum import Enum
+import csv
+from pathlib import Path
 from pysat.formula import IDPool
 from pysat.solvers import Glucose3
 
@@ -34,8 +36,19 @@ INCOMPATIBLE_1 = [
 ]
 INCOMPATIBLE_2 = [(Business.FACE, Business.OPENAH, Business.GOOGLEPLEX)]
 
+DATA_DIR = Path("data")
+CLOSE_CSV = DATA_DIR / "close.csv"
+COMPANIES_CSV = DATA_DIR / "companies.csv"
+CONSTRAINTS_CSV = DATA_DIR / "constraints.csv"
+
 
 def main():
+    # Load data
+    with open(COMPANIES_CSV, "r", encoding="utf-8") as f:
+        reader = csv.reader(f)
+        companies = next(reader)
+        print(companies)
+
     with Glucose3() as solver:
         vp = IDPool()
 
