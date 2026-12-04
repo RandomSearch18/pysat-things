@@ -28,6 +28,12 @@ CLOSE = [
     (Business.WITTER, Business.OPENAH),
 ]
 
+# Pairs of businesses that must have distinct bands for redundancy reasons
+INCOMPATIBLE_1 = [
+    (Business.AMAZONIAN, Business.WITTER),
+]
+INCOMPATIBLE_2 = [(Business.FACE, Business.OPENAH, Business.GOOGLEPLEX)]
+
 
 def main():
     with Glucose3() as solver:
@@ -57,6 +63,24 @@ def main():
             for band in Band
         ]
         for clause in RULE_3:
+            solver.add_clause(clause)
+
+        # Amazonian Logistics and Witter HQ need different frequency bands
+        RULE_4 = [
+            [-vp.id((bus1, band)), -vp.id((bus2, band))]
+            for bus1, bus2 in INCOMPATIBLE_1
+            for band in Band
+        ]
+        for clause in RULE_4:
+            solver.add_clause(clause)
+
+        # Face Bookshop, OpenAH Dentist, and Googleplex Cinema cannot all have one frequency band
+        RULE_5 = [
+            [-vp.id((bus1, band)), -vp.id((bus2, band)), -vp.id((bus3, band))]
+            for band in Band
+            for bus1, bus2, bus3 in INCOMPATIBLE_2
+        ]
+        for clause in RULE_5:
             solver.add_clause(clause)
 
         # Solve the formula
