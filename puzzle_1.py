@@ -19,7 +19,14 @@ class Band(Enum):
     C = "C"
 
 
-# TODO: Close businesses
+CLOSE = [
+    (Business.AMAZONIAN, Business.GOOGLEPLEX),
+    (Business.AMAZONIAN, Business.FACE),
+    (Business.AMAZONIAN, Business.OPENAH),
+    (Business.WITTER, Business.GOOGLEPLEX),
+    (Business.WITTER, Business.FACE),
+    (Business.WITTER, Business.OPENAH),
+]
 
 
 # Create a solver instance based on Glucose
@@ -29,6 +36,27 @@ with Glucose3() as solver:
     # Each business must have at least one frequency band
     RULE_1 = [(bus, band) for band in Band for bus in Business]
     solver.add_clause([vp.id(pair) for pair in RULE_1])
+    # No business can have multiple frequency bands
+    RULE_2 = [
+        [
+            [-vp.id((bus, Band.A)), -vp.id((bus, Band.B))],
+            [-vp.id((bus, Band.A)), -vp.id((bus, Band.C))],
+            [-vp.id((bus, Band.B)), -vp.id((bus, Band.C))],
+        ]
+        for bus in Business
+    ]
+    # Flatten the list of lists of clauses
+    for clauses in RULE_2:
+        for clause in clauses:
+            solver.add_clause(clause)
+    # Two close-together businesses cannot share the same frequency band
+    RULE_3 = [
+        [-vp.id((bus1, band)), -vp.id((bus2, band))]
+        for bus1, bus2 in CLOSE
+        for band in Band
+    ]
+    for clause in RULE_3:
+        solver.add_clause(clause)
 
     # Solve the formula
     is_sat = solver.solve()
